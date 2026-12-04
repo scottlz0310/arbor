@@ -102,6 +102,7 @@ jobs:
   rust-coverage:
     permissions:
       contents: read
+      id-token: write
     name: Rust test + coverage
     runs-on: windows-latest
     defaults:
@@ -149,11 +150,11 @@ jobs:
         run: cargo llvm-cov --lcov --output-path lcov.info --ignore-filename-regex 'src[/\\](ipc[/\\]|commands[/\\]updater_tauri\.rs)'
 
       - name: Upload Rust coverage to Codecov
-        # fork PRs do not have access to secrets; skip upload in that case
+        # fork 由来の PR では Codecov へのアップロードを省略する。
         if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
           files: src-tauri/lcov.info
           flags: rust
           fail_ci_if_error: true
@@ -162,6 +163,7 @@ jobs:
   frontend:
     permissions:
       contents: read
+      id-token: write
     name: Frontend typecheck / build / test / coverage
     runs-on: ubuntu-latest
     steps:
@@ -196,11 +198,11 @@ jobs:
         run: bun run test:coverage
 
       - name: Upload frontend coverage to Codecov
-        # fork PRs do not have access to secrets; skip upload in that case
+        # fork 由来の PR では Codecov へのアップロードを省略する。
         if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
+          use_oidc: true
           files: coverage/lcov.info
           flags: frontend
           fail_ci_if_error: true
