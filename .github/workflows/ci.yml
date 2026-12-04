@@ -6,11 +6,15 @@ on:
   push:
     branches: [main]
 
+permissions: {}
+
 jobs:
   # ── Rust: format + lint ─────────────────────────────────────────────────────
   # Runs in parallel with rust-coverage and rust-platform-check.
   # cargo check is omitted: clippy subsumes it.
   rust-lint:
+    permissions:
+      contents: read
     name: Rust fmt / clippy
     runs-on: windows-latest
     defaults:
@@ -42,6 +46,8 @@ jobs:
   # Windows remains covered by rust-lint and rust-coverage; this matrix catches
   # target-conditional dependencies that do not compile on Windows.
   rust-platform-check:
+    permissions:
+      contents: read
     name: Rust check (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -94,6 +100,8 @@ jobs:
   # ── Rust: test + coverage ───────────────────────────────────────────────────
   # Runs in parallel with rust-lint and rust-platform-check.
   rust-coverage:
+    permissions:
+      contents: read
     name: Rust test + coverage
     runs-on: windows-latest
     defaults:
@@ -152,6 +160,8 @@ jobs:
 
   # ── Frontend ─────────────────────────────────────────────────────────────────
   frontend:
+    permissions:
+      contents: read
     name: Frontend typecheck / build / test / coverage
     runs-on: ubuntu-latest
     steps:
@@ -199,6 +209,8 @@ jobs:
   # install.ps1 / New-SigningCertificate.ps1 / Test-ReleaseMsix.ps1 の単体テスト。
   # Test-ReleaseMsix のテストは makeappx / signtool（Windows SDK）を使うため、windows-latest で動かす。
   powershell:
+    permissions:
+      contents: read
     name: PowerShell Tests
     runs-on: windows-latest
     steps:
