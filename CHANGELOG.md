@@ -5,6 +5,11 @@ Format: [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- GitHub Actions の CI にジョブ単位の最小権限を明示し、Code scanning の権限未指定の指摘に対応。
+- Codecov のアップロード認証を GitHub Actions の OIDC に移行し、アップロードを行うジョブにのみ `id-token: write` を付与。
+
 ### chore
 
 - リポジトリ直下に `rust-toolchain.toml` を追加し、Rust を 1.99.1 に固定した（`rustfmt`・`clippy`・`llvm-tools-preview` を同梱）。それまでは CI・リリースが `dtolnay/rust-toolchain@stable` で常に最新の stable を使い、版の宣言がなかったため、Renovate が Rust の更新を提案できなかった。CI の 5 か所（`ci.yml` 3、`build-exe.yml`、`release.yml`）の導入ステップを `rustup toolchain install` に変え、ローカルと同じ版を使う（`release.yml` のターゲットは `rustup target add` で足す）。Rust 1.100 への更新（`global-min-publish-age` の有効化）は Renovate の PR で行う。
