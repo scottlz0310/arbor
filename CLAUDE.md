@@ -18,7 +18,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # git2 ビルドに cmake が必要 (Windows: MSVC Build Tools or Visual Studio)
 rustup show             # rust-toolchain.toml の版（Renovate が更新）を導入する
-bun --version           # .bun-version に準拠（Node.js は不要）
+mise install           # Bun の版は mise.toml（有効化するか `mise exec --` を付ける）
+bun --version           # mise.toml に準拠（Node.js は不要）
 dsx --version           # dsx CLI が PATH に必要（Daily Refresh は v0.12.0+）
 ```
 
