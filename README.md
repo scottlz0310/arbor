@@ -43,7 +43,7 @@ iex ([Text.Encoding]::UTF8.GetString((iwr -UseBasicParsing https://github.com/sc
 | ツール | バージョン | 用途 |
 |--------|-----------|------|
 | Rust / rustup | `rust-toolchain.toml` の版 | バックエンドビルド（rustup が自動導入） |
-| Bun | `.bun-version` に準拠 | パッケージ管理・フロントエンドツールチェーン実行 |
+| Bun | `mise.toml` の版（`mise install` で導入） | パッケージ管理・フロントエンドツールチェーン実行 |
 | cmake | 最新安定版 | git2 クレートのビルドに必要 |
 | [dsx CLI](https://github.com/scottlz0310/dsx) | 0.12.0+ | Daily Refresh（`dsx run --root`）に必要。`dsx run` が Bitwarden に触れない版（dsx#144） |
 
@@ -56,6 +56,9 @@ iex ([Text.Encoding]::UTF8.GetString((iwr -UseBasicParsing https://github.com/sc
 ## セットアップ
 
 ```bash
+# Bun のインストール（版は mise.toml。mise を有効化していない場合は `mise exec -- bun install` のように mise exec を付ける）
+mise install
+
 # 依存インストール（git フックも同時にセットアップされる）
 bun install
 
