@@ -7,6 +7,7 @@ Format: [Conventional Commits](https://www.conventionalcommits.org/).
 
 ### Changed
 
+- `.gitignore` に `.env` / `.env.*`（`.env.example` は除く）、署名証明書（`*.pfx`）を追加し、秘密情報を誤ってコミットしないようにした。
 - Bun の版を `.bun-version` から `mise.toml` に移し、CI は `oven-sh/setup-bun` の代わりに `jdx/mise-action` で Bun を入れるようにしました。Bun の依存キャッシュのキーは、Bun の版の出力ではなく `mise.toml` のハッシュを使います。開発では `mise install` が必要です。
 
 ### Fixed
