@@ -549,8 +549,8 @@ impl RepoContext<'_> {
         {
             let (branch, _) = item.map_err(|e| e.to_string())?;
             let name = match branch.name() {
-                Ok(Some(n)) => n.to_string(),
-                _ => continue,
+                Ok(n) => n.to_string(),
+                Err(_) => continue,
             };
             let commit = match branch.get().peel_to_commit() {
                 Ok(c) => c,
@@ -617,8 +617,8 @@ impl RepoContext<'_> {
         {
             let (branch, _) = item.map_err(|e| e.to_string())?;
             let short = match branch.name() {
-                Ok(Some(n)) => n.to_string(),
-                _ => continue,
+                Ok(n) => n.to_string(),
+                Err(_) => continue,
             };
             let Some((remote, branch_part)) = split_remote_ref(&short, remote_names) else {
                 continue;
@@ -732,9 +732,7 @@ fn list_remote_names(repo: &Repository) -> Result<Vec<String>, String> {
     let remotes = repo.remotes().map_err(|e| e.to_string())?;
     let mut names = Vec::new();
     for name in remotes.iter() {
-        let Some(name) = name.map_err(|e| e.to_string())? else {
-            continue;
-        };
+        let name = name.map_err(|e| e.to_string())?;
         names.push(name.to_string());
     }
     Ok(names)
@@ -777,14 +775,14 @@ fn detect_default_branch(
     remote_default_branches: &HashMap<String, String>,
 ) -> Option<String> {
     if let Ok(remotes) = repo.remotes() {
-        for name in remotes.iter().flatten().flatten() {
+        for name in remotes.iter().flatten() {
             if let Some(db) = remote_default_branches.get(name) {
                 return Some(db.clone());
             }
         }
     }
     if let Ok(remotes) = repo.remotes() {
-        for name in remotes.iter().flatten().flatten() {
+        for name in remotes.iter().flatten() {
             let Ok(head_ref) = repo.find_reference(&format!("refs/remotes/{name}/HEAD")) else {
                 continue;
             };
@@ -823,7 +821,7 @@ fn worktree_checked_out_branches(repo: &Repository) -> HashSet<String> {
     let Ok(names) = repo.worktrees() else {
         return checked_out;
     };
-    for name in names.iter().flatten().flatten() {
+    for name in names.iter().flatten() {
         let Ok(worktree) = repo.find_worktree(name) else {
             continue;
         };
@@ -849,9 +847,7 @@ fn is_worktree_checked_out(repo: &Repository, branch_name: &str) -> Result<bool,
         .worktrees()
         .map_err(|error| format!("list worktrees: {error}"))?;
     for name in names.iter() {
-        let name = name
-            .map_err(|error| format!("read worktree name: {error}"))?
-            .ok_or_else(|| "worktree name is not valid UTF-8".to_string())?;
+        let name = name.map_err(|error| format!("read worktree name: {error}"))?;
         let worktree = repo
             .find_worktree(name)
             .map_err(|error| format!("open worktree metadata {name}: {error}"))?;
@@ -904,7 +900,7 @@ mod tests {
     fn init_repo_with_commit(message: &str) -> TempDir {
         let dir = TempDir::new("repo");
         let mut opts = git2::RepositoryInitOptions::new();
-        opts.initial_head("main");
+        opts.initial_head("main").expect("initial head");
         let repo = git2::Repository::init_opts(&dir.path, &opts).expect("init repo");
         std::fs::write(dir.path.join("README.md"), "hello\n").expect("write file");
         commit_all(&repo, message);
@@ -1274,7 +1270,7 @@ mod tests {
     fn detect_default_branch_without_local_origin_head() {
         let dir = TempDir::new("remote-source");
         let mut opts = git2::RepositoryInitOptions::new();
-        opts.initial_head("trunk");
+        opts.initial_head("trunk").expect("initial head");
         let remote_repo = git2::Repository::init_opts(&dir.path, &opts).expect("init repo");
         std::fs::write(dir.path.join("README.md"), "hello\n").expect("write file");
         commit_all(&remote_repo, "initial");

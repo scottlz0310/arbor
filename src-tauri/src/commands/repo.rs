@@ -338,7 +338,7 @@ mod tests {
     fn init_repo_with_commit(message: &str) -> TempDir {
         let dir = TempDir::new("repo");
         let mut opts = git2::RepositoryInitOptions::new();
-        opts.initial_head("main");
+        opts.initial_head("main").expect("initial head");
         let repo = git2::Repository::init_opts(&dir.path, &opts).expect("init repo");
         std::fs::write(dir.path.join("README.md"), "hello\n").expect("write file");
 
@@ -683,7 +683,7 @@ mod tests {
         let source = init_repo_with_commit("remote source");
         let target = TempDir::new("fetch-target");
         let mut opts = git2::RepositoryInitOptions::new();
-        opts.initial_head("main");
+        opts.initial_head("main").expect("initial head");
         let repo = git2::Repository::init_opts(&target.path, &opts).expect("init target");
         repo.remote("origin", source.path_str())
             .expect("add origin");
