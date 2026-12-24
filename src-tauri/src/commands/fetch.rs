@@ -94,9 +94,7 @@ pub fn fetch_repository(
     let mut updated = Vec::new();
 
     for name in remotes.iter() {
-        let Some(name) = name.map_err(|e| e.to_string())? else {
-            continue;
-        };
+        let name = name.map_err(|e| e.to_string())?;
         let mut remote = repo.find_remote(name).map_err(|e| e.to_string())?;
 
         let mut callbacks = git2::RemoteCallbacks::new();
@@ -584,7 +582,7 @@ mod tests {
     fn source_and_target() -> (TempDir, git2::Repository, TempDir) {
         let source = TempDir::new("fetch-source");
         let mut options = git2::RepositoryInitOptions::new();
-        options.initial_head("main");
+        options.initial_head("main").expect("initial head");
         let source_repo = git2::Repository::init_opts(&source.path, &options).expect("init source");
         commit_file(&source_repo, "one.txt");
 
